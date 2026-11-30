@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Create Account · Choco Craft Haute Chocolaterie{% endblock %}
+
+{% block content %}
+<div class="max-w-[520px] mx-auto px-margin py-space-xl">
+
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg sm:p-space-xl shadow-2xl border border-border-glass">
+
+    <div class="flex items-center gap-space-xs text-primary mb-space-xs font-label-md text-label-md uppercase tracking-widest">
+      <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+      <span>Salon Privé Membership</span>
+    </div>
+
+    <h1 class="font-display-md text-display-md-mobile sm:text-3xl text-cream-truffle mb-space-xs">Create Account</h1>
+    <p class="font-body-sm text-outline mb-space-lg">
+      Join Choco Craft for curated tasting history, instant checkout, and saved wishlist allocations.
+    </p>
+
+    <form action="{{ url_for('user_register') }}" method="post" class="flex flex-col gap-space-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next_url or url_for('user_account') }}">
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Full Name <span class="text-primary">*</span></label>
+        <input type="text" name="full_name" required autofocus value="{{ form.full_name if form else '' }}" placeholder="e.g. Aarav Sharma" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Email Address <span class="text-primary">*</span></label>
+        <input type="email" name="email" required value="{{ form.email if form else '' }}" placeholder="you@example.com" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Mobile Number (Optional)</label>
+        <input type="tel" name="phone" value="{{ form.phone if form else '' }}" placeholder="+91 98765 43210" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Password (8+ chars) <span class="text-primary">*</span></label>
+          <input type="password" name="password" minlength="8" required placeholder="••••••••" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Confirm Password <span class="text-primary">*</span></label>
+          <input type="password" name="confirm_password" minlength="8" required placeholder="••••••••" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+        </div>
+      </div>
+
+      <button type="submit" class="w-full h-12 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center justify-center gap-2 shadow-xl mt-space-xs">
+        <span>Create My Account</span>
+        <span class="material-symbols-outlined text-[18px]">verified</span>
+      </button>
+    </form>
+
+    <div class="pt-space-md border-t border-border-glass mt-space-lg text-center text-body-sm text-outline">
+      <p>
+        Already a member?
+        <a href="{{ url_for('user_login', next=next_url) }}" class="text-primary hover:underline font-medium">Sign in here</a>
+      </p>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+

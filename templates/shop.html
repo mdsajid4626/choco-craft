@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Collections · Choco Craft Haute Chocolaterie{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+  
+  <!-- Collection Header -->
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-lg mb-space-xl border-b border-border-glass pb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs">
+        <span class="material-symbols-outlined text-[20px]">stars</span>
+        <span class="font-label-md text-label-md uppercase tracking-widest">Salon Masterpieces</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile md:text-display-md text-cream-truffle">The Tasting Collections</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-xl mt-space-xs">
+        Rare, single-terroir harvests transformed through 72-hour stone conching in our Paris atelier. Dispatched in insulated presentation cases.
+      </p>
+    </div>
+
+    <!-- Quick Terroir / Filter Pills & Search Form -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm">
+      <form class="flex items-center bg-surface-container-low px-space-md py-2.5 rounded-xl border border-border-glass shadow-inner focus-within:border-primary/50 transition-colors" action="{{ url_for('shop') }}" method="get">
+        <span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-space-sm">search</span>
+        <input name="q" value="{{ query }}" placeholder="Search origin or tasting note..." class="bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none w-48 sm:w-60">
+        {% if query %}
+          <a href="{{ url_for('shop') }}" class="text-outline hover:text-cream-truffle text-sm ml-2" title="Clear search">&times;</a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <!-- Filter Pills Bar -->
+  <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-space-lg text-outline">
+    <span class="font-label-sm text-label-sm uppercase tracking-wider mr-2 text-outline">Terroirs:</span>
+    <a href="{{ url_for('shop') }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm uppercase tracking-wider transition-all whitespace-nowrap {% if not query %}bg-primary text-on-primary font-bold shadow-md{% else %}bg-surface-cocoa hover:text-cream-truffle border border-border-glass{% endif %}">
+      All Creations
+    </a>
+    <a href="{{ url_for('shop', q='Ecuador') }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm uppercase tracking-wider transition-all whitespace-nowrap {% if query == 'Ecuador' %}bg-primary text-on-primary font-bold shadow-md{% else %}bg-surface-cocoa hover:text-cream-truffle border border-border-glass{% endif %}">
+      Ecuador 65%
+    </a>
+    <a href="{{ url_for('shop', q='Madagascar') }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm uppercase tracking-wider transition-all whitespace-nowrap {% if query == 'Madagascar' %}bg-primary text-on-primary font-bold shadow-md{% else %}bg-surface-cocoa hover:text-cream-truffle border border-border-glass{% endif %}">
+      Madagascar 74%
+    </a>
+    <a href="{{ url_for('shop', q='Amazon') }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm uppercase tracking-wider transition-all whitespace-nowrap {% if query == 'Amazon' %}bg-primary text-on-primary font-bold shadow-md{% else %}bg-surface-cocoa hover:text-cream-truffle border border-border-glass{% endif %}">
+      Amazonian 85%
+    </a>
+    <a href="{{ url_for('shop', q='Vault') }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-label-sm uppercase tracking-wider transition-all whitespace-nowrap {% if query == 'Vault' %}bg-primary text-on-primary font-bold shadow-md{% else %}bg-surface-cocoa hover:text-cream-truffle border border-border-glass{% endif %}">
+      Truffle Vaults
+    </a>
+  </div>
+
+  {% if query %}
+    <p class="font-label-sm text-label-sm uppercase tracking-wider text-outline mb-space-md">
+      {{ products|length }} selection{{ '' if products|length == 1 else 's' }} matching “{{ query }}”
+    </p>
+  {% endif %}
+
+  <!-- Product Grid -->
+  {% if products %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-gutter-desktop">
+      {% for p in products %}
+        <article class="group relative flex flex-col md:flex-row bg-surface-cocoa rounded-2xl overflow-hidden shadow-2xl border border-border-glass transition-all duration-500 hover:-translate-y-1 hover:border-primary/40">
+          
+          <!-- Product Photography -->
+          <div class="relative w-full md:w-5/12 h-64 md:h-auto overflow-hidden bg-surface-container-lowest shrink-0">
+            <img src="{{ p.image_url or 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=900&q=80' }}" alt="{{ p.name }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-surface-cocoa/90 via-transparent to-transparent md:hidden"></div>
+            
+            <!-- Floating Badges -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded bg-surface-cocoa-elevated/90 backdrop-blur-md text-primary font-label-sm text-[11px] uppercase tracking-wider font-bold border border-primary/20">
+                {{ p.cacao_percent }}% CACAO
+              </span>
+            </div>
+            
+            {% if not p.stock %}
+              <div class="absolute inset-0 bg-obsidian-base/80 backdrop-blur-sm flex items-center justify-center">
+                <span class="px-3.5 py-1.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm uppercase tracking-wider font-bold">Sold Out</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Product Details -->
+          <div class="p-space-lg flex flex-col justify-between flex-1">
+            <div>
+              <div class="flex items-center justify-between text-outline font-label-sm text-[11px] uppercase tracking-wider mb-1.5">
+                <span class="text-primary font-semibold flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">location_on</span>
+                  {{ p.origin }}
+                </span>
+                <span>{{ p.stock }} in stock</span>
+              </div>
+
+              <h2 class="font-headline-md text-headline-md text-cream-truffle group-hover:text-primary transition-colors mb-2">
+                <a href="{{ url_for('product_detail', slug=p.slug) }}">{{ p.name }}</a>
+              </h2>
+
+              <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 mb-space-md leading-relaxed">
+                {{ p.description }}
+              </p>
+            </div>
+
+            <!-- Card Bottom: Price & Quick Action -->
+            <div class="pt-space-sm border-t border-border-glass flex items-center justify-between gap-space-sm">
+              <div class="flex flex-col">
+                <span class="font-label-sm text-[10px] text-outline uppercase tracking-wider">Allocation</span>
+                <span class="font-headline-md text-headline-md text-cream-truffle font-bold">{{ p.price_cents|money }}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" data-wishlist-toggle="{{ p.id }}" onclick="window.toggleWishlist && window.toggleWishlist({{ p.id }}, this)" class="p-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest transition-colors {% if p.id in wishlist_ids %}text-primary{% else %}text-outline hover:text-primary{% endif %}" title="Save to Wishlist">
+                  <span class="material-symbols-outlined text-[18px]" {% if p.id in wishlist_ids %}style="font-variation-settings: 'FILL' 1;"{% endif %}>{{ 'favorite' if p.id in wishlist_ids else 'favorite_border' }}</span>
+                </button>
+
+                <a href="{{ url_for('product_detail', slug=p.slug) }}" class="px-3.5 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-cream-truffle font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+                  Details
+                </a>
+
+                {% if p.stock %}
+                  <form action="{{ url_for('add_to_cart', product_id=p.id) }}" method="post" data-ajax-cart data-product-id="{{ p.id }}" data-product-name="{{ p.name }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center gap-1.5 shadow-md">
+                      <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+                      <span>Add to Bag</span>
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline px-3 py-2 rounded bg-surface-container-low">Sold Out</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <!-- Empty Search State -->
+    <div class="bg-surface-cocoa rounded-2xl p-space-xl text-center max-w-xl mx-auto shadow-2xl border border-border-glass">
+      <span class="material-symbols-outlined text-[48px] text-primary mb-space-sm">search_off</span>
+      <h2 class="font-headline-md text-headline-md text-cream-truffle mb-space-xs">No matching harvest found</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg">
+        We currently have no allocations matching “{{ query }}”. Explore our seasonal estate flights or view the full grand cru catalog.
+      </p>
+      <a href="{{ url_for('shop') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all">
+        <span class="material-symbols-outlined text-[18px]">view_list</span>
+        <span>View All Collections</span>
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

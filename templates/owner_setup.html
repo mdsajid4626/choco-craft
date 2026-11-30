@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Create Owner Access · Choco Craft Atelier Console{% endblock %}
+
+{% block content %}
+<div class="max-w-[480px] mx-auto px-margin py-space-xl">
+  
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg sm:p-space-xl shadow-2xl border border-border-glass">
+    
+    <div class="flex items-center gap-space-xs text-primary mb-space-xs font-label-md text-label-md uppercase tracking-widest">
+      <span class="material-symbols-outlined text-[18px]">verified_user</span>
+      <span>Atelier Console</span>
+    </div>
+
+    <h1 class="font-display-md text-display-md-mobile sm:text-3xl text-cream-truffle mb-space-xs">Create Owner Access</h1>
+    <p class="font-body-sm text-outline mb-space-lg">Establish the primary master credentials for the Choco Craft atelier console.</p>
+
+    <form action="{{ url_for('owner_setup') }}" method="post" class="flex flex-col gap-space-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Owner Email</label>
+        <input type="email" name="email" required autofocus class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Choose Password (8+ characters)</label>
+        <input type="password" name="password" minlength="8" required class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Confirm Password</label>
+        <input type="password" name="confirm_password" minlength="8" required class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      {% if requires_setup_key %}
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Owner Setup Key</label>
+          <input type="password" name="setup_key" required class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+        </div>
+      {% endif %}
+
+      <button type="submit" class="w-full h-12 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center justify-center gap-2 shadow-xl mt-space-xs">
+        <span>Initialize Owner Account</span>
+      </button>
+    </form>
+
+  </div>
+
+</div>
+{% endblock %}

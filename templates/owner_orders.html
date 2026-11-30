@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Manage Orders · Choco Craft Owner Console{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-xl border-b border-border-glass pb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs font-label-md text-label-md uppercase tracking-widest">
+        <a href="{{ url_for('owner_dashboard') }}" class="hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Dashboard</span>
+        </a>
+        <span>/</span>
+        <span>Orders</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile sm:text-display-md text-cream-truffle">Client Reservations</h1>
+    </div>
+  </div>
+
+  <!-- Status Filter Tabs -->
+  <div class="flex flex-wrap items-center gap-2 mb-space-lg">
+    <a href="{{ url_for('owner_orders') }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-xs uppercase tracking-wider transition-all {% if not status_filter %}bg-primary text-on-primary font-bold{% else %}bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass{% endif %}">
+      All
+    </a>
+    {% for st in statuses %}
+      <a href="{{ url_for('owner_orders', status=st) }}" class="px-3.5 py-1.5 rounded-full font-label-sm text-xs uppercase tracking-wider transition-all {% if status_filter == st %}bg-primary text-on-primary font-bold{% else %}bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass{% endif %}">
+        {{ st }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass overflow-x-auto">
+    {% if orders %}
+      <table>
+        <thead>
+          <tr>
+            <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Reference</th>
+            <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Date</th>
+            <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Client</th>
+            <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Total</th>
+            <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Fulfillment Status</th>
+            <th class="text-right font-label-sm text-[11px] uppercase tracking-wider text-outline">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border-glass text-body-sm">
+          {% for order in orders %}
+            <tr class="hover:bg-surface-cocoa-elevated/50 transition-colors">
+              <td class="font-mono text-primary font-bold">{{ order.reference }}</td>
+              <td class="text-outline text-xs">{{ order.created_at[:10] }}</td>
+              <td>
+                <span class="text-cream-truffle font-medium block">{{ order.customer_name }}</span>
+                <span class="text-outline text-xs">{{ order.email }}</span>
+              </td>
+              <td class="font-bold text-cream-truffle">{{ order.total_cents|money }}</td>
+              <td>
+                <span class="status-pill status-{{ order.status }}">{{ order.status }}</span>
+              </td>
+              <td class="text-right">
+                <a href="{{ url_for('owner_order_detail', order_id=order.id) }}" class="px-3 py-1.5 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary font-label-sm text-xs uppercase tracking-wider transition-colors inline-block">
+                  Manage
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="font-body-md text-on-surface-variant py-8 text-center">No orders have been recorded yet.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

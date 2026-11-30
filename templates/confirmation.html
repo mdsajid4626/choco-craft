@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Reservation Confirmed · Choco Craft Haute Chocolaterie{% endblock %}
+
+{% block content %}
+<div class="max-w-[800px] mx-auto px-margin md:px-margin-tablet py-space-xl">
+  
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg sm:p-space-xl shadow-2xl border border-primary/30 relative overflow-hidden">
+    
+    <!-- Ambient gold header glow -->
+    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-primary-container to-secondary"></div>
+
+    <!-- Confirmation Badge -->
+    <div class="flex flex-col items-center text-center mb-space-lg">
+      <div class="w-16 h-16 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-primary mb-space-sm shadow-lg">
+        <span class="material-symbols-outlined text-[32px]">verified</span>
+      </div>
+      <span class="font-label-md text-label-md uppercase tracking-widest text-primary mb-1">Reservation Confirmed</span>
+      <h1 class="font-display-md text-display-md-mobile sm:text-display-md text-cream-truffle mb-space-xs">
+        Thank You, {{ order.customer_name }}
+      </h1>
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-high border border-border-glass mt-2">
+        <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Reference Code:</span>
+        <span class="font-mono text-primary font-bold tracking-wider">{{ order.reference }}</span>
+      </div>
+    </div>
+
+    <!-- Concierge Instructions -->
+    <div class="p-space-md rounded-xl bg-surface-container-low border border-border-glass mb-space-lg text-center sm:text-left flex flex-col sm:flex-row items-center gap-space-md">
+      <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+        <span class="material-symbols-outlined text-[24px]">contact_phone</span>
+      </div>
+      <div>
+        <h3 class="font-headline-sm text-cream-truffle text-sm font-semibold mb-0.5">Concierge Contact Protocol</h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Our Paris atelier will send an electronic receipt and confirmation dispatch notice to <strong class="text-cream-truffle">{{ order.email }}</strong> and reach out via <strong class="text-cream-truffle">{{ order.phone }}</strong> to coordinate courier delivery windows.
+        </p>
+      </div>
+    </div>
+
+    <!-- Reservation Breakdown -->
+    <div class="border-t border-border-glass pt-space-md mb-space-lg">
+      <h3 class="font-headline-sm text-cream-truffle mb-space-sm font-serif">Reserved Selections</h3>
+      <div class="space-y-space-sm divide-y divide-border-glass">
+        {% for item in items %}
+          <div class="pt-space-xs first:pt-0 flex items-center justify-between text-body-sm">
+            <div>
+              <span class="text-cream-truffle font-medium">{{ item.quantity }} × {{ item.product_name }}</span>
+            </div>
+            <span class="font-headline-sm text-cream-truffle font-bold">
+              {{ (item.quantity * item.unit_price_cents)|money }}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="pt-space-md border-t border-border-glass flex justify-between items-baseline mt-space-md">
+        <span class="font-label-lg text-label-lg uppercase tracking-wider text-cream-truffle">Total Allocated</span>
+        <span class="font-headline-lg text-2xl font-serif text-primary font-bold">{{ order.total_cents|money }}</span>
+      </div>
+    </div>
+
+    <!-- Destination Address Summary -->
+    <div class="bg-surface-container-lowest p-space-md rounded-xl border border-border-glass mb-space-lg text-body-sm text-outline">
+      <span class="font-label-sm text-[10px] text-primary uppercase tracking-widest block mb-1">Delivery Destination</span>
+      <p class="text-cream-truffle font-medium">{{ order.address }}</p>
+      <p>{{ order.city }} · {{ order.postal_code }}</p>
+      {% if order.notes %}
+        <p class="mt-2 text-[12px] italic border-t border-border-glass pt-2">“{{ order.notes }}”</p>
+      {% endif %}
+    </div>
+
+    <!-- Action -->
+    <div class="text-center pt-space-xs">
+      <a href="{{ url_for('shop') }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all shadow-xl">
+        <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+        <span>Continue Tasting Journey</span>
+      </a>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Your Tasting Bag · Choco Craft Haute Chocolaterie{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <!-- Header -->
+  <div class="mb-space-xl border-b border-border-glass pb-space-lg">
+    <div class="flex items-center gap-space-xs text-primary mb-space-xs">
+      <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+      <span class="font-label-md text-label-md uppercase tracking-widest">Selected Allocations</span>
+    </div>
+    <h1 class="font-display-md text-display-md-mobile md:text-display-md text-cream-truffle">The Tasting Bag</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant max-w-xl mt-space-xs">
+      Review your seasonal grand cru allocations. All parcels are dispatched with cryo-conditioned temperature packaging.
+    </p>
+  </div>
+
+  {% if items %}
+    <form action="{{ url_for('update_cart') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
+        
+        <!-- Left: Itemized Cart Rows -->
+        <div class="lg:col-span-8 flex flex-col gap-space-md">
+          <div class="bg-surface-cocoa rounded-2xl p-space-md sm:p-space-lg shadow-2xl border border-border-glass divide-y divide-border-glass">
+            {% for item in items %}
+              <div class="py-space-md first:pt-0 last:pb-0 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
+                
+                <!-- Product Thumb & Details -->
+                <div class="flex items-center gap-space-md flex-1">
+                  <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-surface-container-lowest shrink-0 border border-border-glass">
+                    <img src="{{ item.product.image_url or 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=300&q=80' }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                  </div>
+                  <div>
+                    <span class="font-label-sm text-[10px] text-primary uppercase tracking-wider block">
+                      {{ item.product.cacao_percent }}% CACAO · {{ item.product.origin }}
+                    </span>
+                    <h2 class="font-headline-sm text-headline-sm text-cream-truffle mb-1">
+                      <a href="{{ url_for('product_detail', slug=item.product.slug) }}" class="hover:text-primary transition-colors">
+                        {{ item.product.name }}
+                      </a>
+                    </h2>
+                    <span class="font-body-sm text-outline block">{{ item.product.price_cents|money }} each</span>
+                  </div>
+                </div>
+
+                <!-- Quantity Controller & Subtotal -->
+                <div class="flex items-center justify-between sm:justify-end gap-space-lg w-full sm:w-auto">
+                  
+                  <!-- Stepper -->
+                  <div class="flex items-center bg-surface-container-low border border-border-glass rounded-lg px-1 py-0.5">
+                    <button type="button" data-qty-minus class="w-8 h-8 rounded hover:bg-surface-container-high text-cream-truffle flex items-center justify-center transition-colors">&minus;</button>
+                    <input type="number" name="quantity_{{ item.product.id }}" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="bg-transparent text-center font-headline-sm text-cream-truffle w-10 text-sm focus:outline-none [-moz-appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none">
+                    <button type="button" data-qty-plus class="w-8 h-8 rounded hover:bg-surface-container-high text-cream-truffle flex items-center justify-center transition-colors">&plus;</button>
+                  </div>
+
+                  <!-- Subtotal & Remove -->
+                  <div class="flex items-center gap-3">
+                    <div class="text-right min-w-[90px]">
+                      <span class="font-headline-sm text-headline-sm text-cream-truffle font-bold block">{{ item.subtotal|money }}</span>
+                    </div>
+                    <button type="submit" formaction="{{ url_for('remove_from_cart', product_id=item.product.id) }}" formmethod="post" class="p-2 rounded-lg bg-surface-container-low hover:bg-error-container hover:text-on-error-container text-outline transition-colors border border-border-glass" title="Remove item">
+                      <span class="material-symbols-outlined text-[18px]">delete_outline</span>
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="flex items-center justify-between pt-space-xs">
+            <a href="{{ url_for('shop') }}" class="font-label-sm text-label-sm uppercase tracking-wider text-outline hover:text-cream-truffle transition-colors flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span>Continue Exploring Collections</span>
+            </a>
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-cream-truffle font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+              Update Tasting Bag
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Reservation Summary Card -->
+        <div class="lg:col-span-4 bg-surface-cocoa rounded-2xl p-space-lg sm:p-space-xl shadow-2xl border border-border-glass flex flex-col justify-between">
+          <div>
+            <h3 class="font-headline-md text-headline-md text-cream-truffle mb-space-md border-b border-border-glass pb-space-sm">
+              Reservation Summary
+            </h3>
+
+            <div class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant mb-space-lg">
+              <div class="flex justify-between">
+                <span>Selected Allocations</span>
+                <span class="text-cream-truffle font-medium">{{ total|money }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[16px] text-primary">ac_unit</span>
+                  Climate-Controlled Express
+                </span>
+                <span class="text-primary font-bold uppercase text-[11px]">Complimentary</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Insulated Keepsake Packaging</span>
+                <span class="text-primary font-bold uppercase text-[11px]">Included</span>
+              </div>
+            </div>
+
+            <div class="pt-space-md border-t border-border-glass flex justify-between items-baseline mb-space-lg">
+              <span class="font-label-lg text-label-lg uppercase tracking-wider text-cream-truffle">Total Due</span>
+              <span class="font-headline-lg text-3xl font-serif text-primary font-bold">{{ total|money }}</span>
+            </div>
+
+            <!-- Checkout CTA -->
+            <a href="{{ url_for('checkout') }}" class="w-full h-14 rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center justify-center gap-2 shadow-xl mb-space-md">
+              <span class="material-symbols-outlined text-[20px]">lock</span>
+              <span>Proceed to Reservation</span>
+            </a>
+
+            <div class="p-space-md rounded-xl bg-surface-container-low border border-border-glass">
+              <div class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">verified_user</span>
+                <p class="font-body-sm text-[12px] text-outline leading-relaxed">
+                  Your reservation is held instantly. Our Paris atelier concierge will reach out directly to confirm delivery timing and payment.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  {% else %}
+    <!-- Empty Bag State -->
+    <div class="bg-surface-cocoa rounded-2xl p-space-xl text-center max-w-xl mx-auto shadow-2xl border border-border-glass">
+      <div class="w-20 h-20 rounded-full bg-surface-container-high border border-border-glass flex items-center justify-center text-primary mx-auto mb-space-md">
+        <span class="material-symbols-outlined text-[36px]">shopping_bag</span>
+      </div>
+      <h2 class="font-headline-md text-headline-md text-cream-truffle mb-space-xs">Your tasting bag is empty</h2>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg max-w-md mx-auto">
+        Your collection awaits its first single-origin allocation. Explore our seasonal grand cru creations.
+      </p>
+      <a href="{{ url_for('shop') }}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all shadow-xl">
+        <span class="material-symbols-outlined text-[18px]">explore</span>
+        <span>Explore Collections</span>
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

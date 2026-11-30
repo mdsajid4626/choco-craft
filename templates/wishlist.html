@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Saved Wishlist · Choco Craft Haute Chocolaterie{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <div class="mb-space-xl border-b border-border-glass pb-space-lg flex flex-col sm:flex-row sm:items-end justify-between gap-space-md">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs">
+        <span class="material-symbols-outlined text-[20px]">favorite</span>
+        <span class="font-label-md text-label-md uppercase tracking-widest">Curated Favorites</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile md:text-display-md text-cream-truffle">Your Saved Wishlist</h1>
+    </div>
+    <a href="{{ url_for('shop') }}" class="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline flex items-center gap-1">
+      <span>Browse All Collections</span>
+      <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+    </a>
+  </div>
+
+  {% if products %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-desktop">
+      {% for p in products %}
+        <article class="group bg-surface-cocoa rounded-2xl overflow-hidden shadow-2xl border border-border-glass flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-primary/40">
+          <div class="relative h-56 overflow-hidden bg-surface-container-lowest">
+            <img src="{{ p.image_url or 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=900&q=80' }}" alt="{{ p.name }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-surface-cocoa-elevated/90 backdrop-blur-md text-primary font-label-sm text-[11px] uppercase tracking-wider font-bold border border-primary/20">
+              {{ p.cacao_percent }}% CACAO
+            </span>
+          </div>
+
+          <div class="p-space-lg flex flex-col justify-between flex-1">
+            <div>
+              <span class="font-label-sm text-[11px] text-primary uppercase tracking-wider block mb-1">{{ p.origin }}</span>
+              <h2 class="font-headline-md text-headline-md text-cream-truffle mb-2">
+                <a href="{{ url_for('product_detail', slug=p.slug) }}" class="hover:text-primary transition-colors">{{ p.name }}</a>
+              </h2>
+              <p class="font-body-sm text-on-surface-variant line-clamp-2 mb-space-md">{{ p.description }}</p>
+            </div>
+
+            <div class="pt-space-sm border-t border-border-glass flex items-center justify-between gap-2">
+              <span class="font-headline-md text-cream-truffle font-bold">{{ p.price_cents|money }}</span>
+
+              <div class="flex items-center gap-2">
+                <form action="{{ url_for('toggle_wishlist', product_id=p.id) }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="p-2 rounded-lg bg-surface-container-high hover:bg-error-container hover:text-on-error-container text-outline transition-colors" title="Remove from wishlist">
+                    <span class="material-symbols-outlined text-[18px]">delete_outline</span>
+                  </button>
+                </form>
+
+                {% if p.stock %}
+                  <form action="{{ url_for('add_to_cart', product_id=p.id) }}" method="post" data-ajax-cart data-product-id="{{ p.id }}" data-product-name="{{ p.name }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center gap-1.5 shadow-md">
+                      <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+                      <span>Add to Bag</span>
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="font-label-sm text-xs uppercase text-outline px-3 py-2 rounded bg-surface-container-low">Sold Out</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="bg-surface-cocoa rounded-2xl p-space-xl text-center max-w-xl mx-auto shadow-2xl border border-border-glass">
+      <div class="w-16 h-16 rounded-full bg-surface-container-high border border-border-glass flex items-center justify-center text-primary mx-auto mb-space-md">
+        <span class="material-symbols-outlined text-[30px]">favorite_border</span>
+      </div>
+      <h2 class="font-headline-md text-headline-md text-cream-truffle mb-space-xs">Your wishlist is empty</h2>
+      <p class="font-body-md text-on-surface-variant mb-space-lg">
+        Save your favorite single-origin chocolates and tasting boxes to revisit them at any time.
+      </p>
+      <a href="{{ url_for('shop') }}" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all shadow-xl">
+        <span>Explore Collections</span>
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+

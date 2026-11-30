@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if product else 'Add New' }} Product · Choco Craft Owner Console{% endblock %}
+
+{% block content %}
+{% set v = form if form else product %}
+<div class="max-w-[820px] mx-auto px-margin py-space-xl">
+
+  <!-- Owner Console Quick Nav -->
+  <div class="flex flex-wrap items-center gap-2 mb-space-lg">
+    <a href="{{ url_for('owner_dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Overview</a>
+    <a href="{{ url_for('owner_products') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Products</a>
+    <a href="{{ url_for('owner_new_product') }}" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-xs font-bold uppercase tracking-wider">+ Add New Product</a>
+    <a href="{{ url_for('owner_orders') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Orders</a>
+  </div>
+
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg sm:p-space-xl shadow-2xl border border-border-glass">
+
+    <div class="flex items-center gap-space-xs text-primary mb-space-xs font-label-md text-label-md uppercase tracking-widest">
+      <a href="{{ url_for('owner_products') }}" class="hover:underline flex items-center gap-1">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        <span>Collection</span>
+      </a>
+      <span>/</span>
+      <span>{{ 'Edit Product' if product else 'New Product' }}</span>
+    </div>
+
+    <h1 class="font-display-md text-display-md-mobile sm:text-3xl text-cream-truffle mb-space-md border-b border-border-glass pb-space-sm">
+      {{ 'Edit Product' if product else 'Add New Product' }}
+    </h1>
+
+    <form action="{{ url_for('owner_edit_product', product_id=product.id) if product else url_for('owner_new_product') }}" method="post" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <!-- Name -->
+      <div class="sm:col-span-2 flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Product Name <span class="text-primary">*</span></label>
+        <input name="name" required value="{{ v.name if v else '' }}" placeholder="e.g. 74% Madagascar Sambirano" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <!-- Origin -->
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Origin Terroir <span class="text-primary">*</span></label>
+        <input name="origin" required value="{{ v.origin if v else '' }}" placeholder="e.g. Idukki Hills, Kerala" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <!-- Cacao % -->
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Cacao Percentage (%) <span class="text-primary">*</span></label>
+        <input type="number" name="cacao_percent" min="1" max="100" required value="{{ v.cacao_percent if v else '' }}" placeholder="70" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <!-- Price -->
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Price (INR ₹) <span class="text-primary">*</span></label>
+        <input type="number" step="0.01" min="0" name="price" required value="{{ v.price_raw if form and form.price_raw is defined else ('%.2f'|format(product.price_cents / 100) if product else '') }}" placeholder="2450.00" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <!-- Stock -->
+      <div class="flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Available Stock <span class="text-primary">*</span></label>
+        <input type="number" min="0" name="stock" required value="{{ v.stock if v else 15 }}" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
+      </div>
+
+      <!-- Image Upload & URL + Preview -->
+      <div class="sm:col-span-2 bg-surface-container-low p-4 rounded-xl border border-border-glass flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+          <div class="w-24 h-24 rounded-xl overflow-hidden bg-surface-container-lowest border border-border-glass shrink-0">
+            <img id="product-image-preview" src="{{ v.image_url if (v and v.image_url) else 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=900&q=80' }}" alt="Product preview" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 w-full flex flex-col gap-2">
+            <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Upload Photo (Optional)</label>
+            <input type="file" name="image_file" accept="image/*" onchange="if(this.files && this.files[0]){ const r=new FileReader(); r.onload=e=>document.getElementById('product-image-preview').src=e.target.result; r.readAsDataURL(this.files[0]); }" class="block w-full text-xs text-on-surface-variant file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary-container file:text-on-primary-container hover:file:bg-secondary-container cursor-pointer">
+            <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold mt-1">Or Image URL</label>
+            <input id="image-url-input" type="text" name="image_url" value="{{ v.image_url if v else '' }}" oninput="if(this.value.trim()) document.getElementById('product-image-preview').src=this.value.trim();" placeholder="Leave blank for default chocolate image, or paste https://..." class="bg-surface-cocoa px-3 py-2 rounded-lg border border-border-glass text-cream-truffle font-body-sm text-xs focus:outline-none focus:border-primary transition-colors">
+          </div>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-border-glass">
+          <span class="font-label-sm text-[10px] text-outline uppercase tracking-wider">Quick Photos:</span>
+          <button type="button" onclick="const u='https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=900&q=80'; document.getElementById('image-url-input').value=u; document.getElementById('product-image-preview').src=u;" class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors">Artisanal Bar</button>
+          <button type="button" onclick="const u='https://images.unsplash.com/photo-1606312619070-d48b4c652a52?auto=format&fit=crop&w=900&q=80'; document.getElementById('image-url-input').value=u; document.getElementById('product-image-preview').src=u;" class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors">Dark Truffles</button>
+          <button type="button" onclick="const u='https://images.unsplash.com/photo-1575377427642-087cf684f29d?auto=format&fit=crop&w=900&q=80'; document.getElementById('image-url-input').value=u; document.getElementById('product-image-preview').src=u;" class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors">Praline Box</button>
+          <button type="button" onclick="const u='https://images.unsplash.com/photo-1548907040-4baa42d10919?auto=format&fit=crop&w=900&q=80'; document.getElementById('image-url-input').value=u; document.getElementById('product-image-preview').src=u;" class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary text-[10px] uppercase tracking-wider text-on-surface-variant transition-colors">Gold Ganache</button>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="sm:col-span-2 flex flex-col gap-1.5">
+        <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Organoleptic Tasting Description <span class="text-primary">*</span></label>
+        <textarea name="description" required rows="3" placeholder="Sensory notes, aromatic profile, fermentation credentials..." class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none">{{ v.description if v else '' }}</textarea>
+      </div>
+
+      <!-- Submit -->
+      <div class="sm:col-span-2 pt-space-sm flex items-center justify-between gap-space-md">
+        <a href="{{ url_for('owner_products') }}" class="font-label-sm text-label-sm uppercase tracking-wider text-outline hover:text-cream-truffle transition-colors">Cancel</a>
+        <button type="submit" class="px-8 py-3.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center gap-2 shadow-xl">
+          <span class="material-symbols-outlined text-[18px]">publish</span>
+          <span>{{ 'Save Changes' if product else 'Publish Product' }}</span>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Atelier Dashboard · Choco Craft Owner Console{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <!-- Owner Console Quick Nav -->
+  <div class="flex flex-wrap items-center gap-2 mb-space-lg">
+    <a href="{{ url_for('owner_dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-xs font-bold uppercase tracking-wider">Overview</a>
+    <a href="{{ url_for('owner_products') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Products</a>
+    <a href="{{ url_for('owner_new_product') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-primary hover:bg-primary hover:text-on-primary border border-primary/40 font-label-sm text-xs font-semibold uppercase tracking-wider transition-colors">+ Add New Product</a>
+    <a href="{{ url_for('owner_orders') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Orders</a>
+  </div>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-xl border-b border-border-glass pb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs">
+        <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+        <span class="font-label-md text-label-md uppercase tracking-widest">Atelier Administration</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile sm:text-display-md text-cream-truffle">Maison Executive Overview</h1>
+    </div>
+
+    <div class="flex items-center gap-space-sm">
+      <a href="{{ url_for('owner_new_product') }}" class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center gap-1.5 shadow-md">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>Add New Product</span>
+      </a>
+      <form action="{{ url_for('owner_logout') }}" method="post" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="px-4 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-cream-truffle font-label-md text-label-md uppercase tracking-wider transition-colors">
+          Sign Out
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter mb-space-xl">
+    <div class="bg-surface-cocoa p-space-lg rounded-2xl border border-border-glass shadow-xl relative overflow-hidden">
+      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider block mb-1">Total Reservations</span>
+      <span class="font-display-md text-4xl font-serif text-cream-truffle font-bold">{{ metrics.orders }}</span>
+      <div class="absolute top-4 right-4 text-primary/30">
+        <span class="material-symbols-outlined text-[36px]">receipt_long</span>
+      </div>
+    </div>
+
+    <div class="bg-surface-cocoa p-space-lg rounded-2xl border border-border-glass shadow-xl relative overflow-hidden">
+      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider block mb-1">Total Revenue (INR)</span>
+      <span class="font-display-md text-3xl xl:text-4xl font-serif text-primary font-bold">{{ metrics.revenue|money }}</span>
+      <div class="absolute top-4 right-4 text-primary/30">
+        <span class="material-symbols-outlined text-[36px]">payments</span>
+      </div>
+    </div>
+
+    <div class="bg-surface-cocoa p-space-lg rounded-2xl border border-border-glass shadow-xl relative overflow-hidden">
+      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider block mb-1">Registered Customers</span>
+      <span class="font-display-md text-4xl font-serif text-cream-truffle font-bold">{{ metrics.customers|default(0) }}</span>
+      <span class="text-xs text-outline mt-1 block">{{ metrics.subscribers|default(0) }} tasting club subscribers</span>
+      <div class="absolute top-4 right-4 text-primary/30">
+        <span class="material-symbols-outlined text-[36px]">group</span>
+      </div>
+    </div>
+
+    <div class="bg-surface-cocoa p-space-lg rounded-2xl border border-border-glass shadow-xl relative overflow-hidden">
+      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider block mb-1">Low Inventory Alerts</span>
+      <span class="font-display-md text-4xl font-serif {% if metrics.low_stock > 0 %}text-secondary{% else %}text-cream-truffle{% endif %} font-bold">{{ metrics.low_stock }}</span>
+      <div class="absolute top-4 right-4 text-primary/30">
+        <span class="material-symbols-outlined text-[36px]">inventory_2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Panel -->
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass mb-space-xl">
+    <div class="flex items-center justify-between mb-space-md border-b border-border-glass pb-space-sm">
+      <h2 class="font-headline-md text-headline-md text-cream-truffle">Recent Allocations</h2>
+      <a href="{{ url_for('owner_orders') }}" class="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline flex items-center gap-1">
+        <span>View All Orders</span>
+        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+      </a>
+    </div>
+
+    {% if orders %}
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Reference</th>
+              <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Client</th>
+              <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Total</th>
+              <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Status</th>
+              <th class="text-right font-label-sm text-[11px] uppercase tracking-wider text-outline">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border-glass text-body-sm">
+            {% for order in orders %}
+              <tr class="hover:bg-surface-cocoa-elevated/50 transition-colors">
+                <td class="font-mono text-primary font-bold">{{ order.reference }}</td>
+                <td>
+                  <span class="text-cream-truffle font-medium block">{{ order.customer_name }}</span>
+                  <span class="text-outline text-xs">{{ order.email }}</span>
+                </td>
+                <td class="font-bold text-cream-truffle">{{ order.total_cents|money }}</td>
+                <td>
+                  <span class="status-pill status-{{ order.status }}">{{ order.status }}</span>
+                </td>
+                <td class="text-right">
+                  <a href="{{ url_for('owner_order_detail', order_id=order.id) }}" class="px-3 py-1.5 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary font-label-sm text-xs uppercase tracking-wider transition-colors inline-block">
+                    Manage
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="font-body-md text-on-surface-variant py-8 text-center">No client allocations have been placed yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Management Quick Links -->
+  <div class="flex items-center gap-space-lg text-primary font-label-md text-label-md uppercase tracking-wider">
+    <a href="{{ url_for('owner_products') }}" class="hover:underline flex items-center gap-1">
+      <span>Manage Full Collection</span>
+      <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+    </a>
+    <a href="{{ url_for('owner_orders') }}" class="hover:underline flex items-center gap-1">
+      <span>Manage Order Fulfillment</span>
+      <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+    </a>
+  </div>
+
+</div>
+{% endblock %}

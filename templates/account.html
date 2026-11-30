@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}My Account · Choco Craft Haute Chocolaterie{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-xl border-b border-border-glass pb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs">
+        <span class="material-symbols-outlined text-[18px]">person</span>
+        <span class="font-label-md text-label-md uppercase tracking-widest">Salon Privé Member</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile sm:text-display-md text-cream-truffle">Welcome, {{ user.full_name }}</h1>
+      <p class="font-body-sm text-outline mt-1">{{ user.email }}</p>
+    </div>
+
+    <div class="flex items-center gap-space-sm">
+      <a href="{{ url_for('shop') }}" class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center gap-1.5 shadow-md">
+        <span class="material-symbols-outlined text-[18px]">explore</span>
+        <span>Explore Collections</span>
+      </a>
+      <form action="{{ url_for('user_logout') }}" method="post" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="px-4 py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-cream-truffle font-label-md text-label-md uppercase tracking-wider transition-colors">
+          Sign Out
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
+
+    <!-- Left Column: Order History + Wishlist -->
+    <div class="lg:col-span-7 flex flex-col gap-space-lg">
+
+      <!-- Order History -->
+      <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass">
+        <div class="flex items-center justify-between mb-space-md border-b border-border-glass pb-space-sm">
+          <h2 class="font-headline-md text-headline-md text-cream-truffle">My Tasting Reservations</h2>
+          <span class="font-label-sm text-xs text-outline uppercase tracking-wider">{{ orders|length }} order{{ '' if orders|length == 1 else 's' }}</span>
+        </div>
+
+        {% if orders %}
+          <div class="space-y-space-sm divide-y divide-border-glass">
+            {% for order in orders %}
+              <div class="pt-space-sm first:pt-0 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="font-mono text-primary font-bold text-sm">{{ order.reference }}</span>
+                    <span class="status-pill status-{{ order.status }}">{{ order.status }}</span>
+                  </div>
+                  <p class="font-body-sm text-outline text-xs">
+                    Placed {{ order.created_at[:10] }} · Delivery to {{ order.city }}
+                  </p>
+                </div>
+                <div class="flex items-center gap-space-md">
+                  <span class="font-headline-sm text-cream-truffle font-bold">{{ order.total_cents|money }}</span>
+                  <a href="{{ url_for('order_confirmation', reference=order.reference) }}" class="px-3 py-1.5 rounded bg-surface-container-high hover:bg-primary hover:text-on-primary font-label-sm text-xs uppercase tracking-wider transition-colors">
+                    View Receipt
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="py-8 text-center">
+            <p class="font-body-md text-on-surface-variant mb-space-md">You haven't placed any tasting reservations yet.</p>
+            <a href="{{ url_for('shop') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-surface-container-high hover:bg-primary hover:text-on-primary text-cream-truffle font-label-sm text-xs uppercase tracking-wider transition-colors">
+              <span>Browse Grand Cru</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Saved Wishlist Summary -->
+      <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass">
+        <div class="flex items-center justify-between mb-space-md border-b border-border-glass pb-space-sm">
+          <h2 class="font-headline-md text-headline-md text-cream-truffle">Saved Wishlist</h2>
+          <a href="{{ url_for('wishlist_page') }}" class="font-label-sm text-xs text-primary hover:underline uppercase tracking-wider">View Full Wishlist &rarr;</a>
+        </div>
+
+        {% if wishlist_products %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            {% for p in wishlist_products[:4] %}
+              <div class="p-3 rounded-xl bg-surface-container-low border border-border-glass flex items-center gap-3">
+                <img src="{{ p.image_url }}" alt="{{ p.name }}" class="w-14 h-14 rounded-lg object-cover shrink-0">
+                <div class="min-w-0 flex-1">
+                  <a href="{{ url_for('product_detail', slug=p.slug) }}" class="font-headline-sm text-sm text-cream-truffle hover:text-primary truncate block">{{ p.name }}</a>
+                  <span class="text-xs text-primary font-bold">{{ p.price_cents|money }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="font-body-sm text-outline py-4 text-center">No saved creations yet. Tap the heart icon on any selection to curate your wishlist.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Right Column: Profile & Default Delivery Address -->
+    <div class="lg:col-span-5 bg-surface-cocoa rounded-2xl p-space-lg sm:p-space-xl shadow-2xl border border-border-glass">
+      <h2 class="font-headline-md text-headline-md text-cream-truffle mb-space-md border-b border-border-glass pb-space-sm">
+        Profile &amp; Delivery Address
+      </h2>
+
+      <form action="{{ url_for('user_account') }}" method="post" class="flex flex-col gap-space-md">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Full Name</label>
+          <input type="text" name="full_name" required value="{{ user.full_name }}" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary transition-colors">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Phone Number</label>
+          <input type="tel" name="phone" value="{{ user.phone or '' }}" placeholder="+91 98765 43210" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary transition-colors">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Default Address</label>
+          <textarea name="address" rows="2" placeholder="Street, apartment, landmark" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary transition-colors resize-none">{{ user.address or '' }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-space-sm">
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">City</label>
+            <input type="text" name="city" value="{{ user.city or '' }}" placeholder="Mumbai, Delhi, Bengaluru..." class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary transition-colors">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">PIN / Postal Code</label>
+            <input type="text" name="postal_code" value="{{ user.postal_code or '' }}" placeholder="400001" class="bg-surface-container-low px-4 py-3 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary transition-colors">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full h-12 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-cream-truffle font-label-md text-label-md uppercase tracking-wider transition-all mt-space-xs border border-primary/20">
+          Save Profile Details
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.reference }} · Choco Craft Owner Console{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-xl border-b border-border-glass pb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs font-label-md text-label-md uppercase tracking-widest">
+        <a href="{{ url_for('owner_orders') }}" class="hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>All Orders</span>
+        </a>
+        <span>/</span>
+        <span class="font-mono">{{ order.reference }}</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile sm:text-display-md text-cream-truffle">{{ order.customer_name }}</h1>
+    </div>
+
+    <div>
+      <span class="status-pill status-{{ order.status }} text-sm px-4 py-1.5">{{ order.status }}</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
+    
+    <!-- Left: Fulfillment & Items -->
+    <div class="lg:col-span-8 flex flex-col gap-space-lg">
+      
+      <!-- Status Update Form -->
+      <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass">
+        <h2 class="font-headline-sm text-cream-truffle mb-space-sm font-serif">Update Fulfillment Status</h2>
+        <form action="{{ url_for('owner_update_status', order_id=order.id) }}" method="post" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <select name="status" class="bg-surface-container-low px-4 py-2.5 rounded-xl border border-border-glass text-cream-truffle font-body-sm focus:outline-none focus:border-primary uppercase tracking-wider text-xs flex-1">
+            {% for value in statuses %}
+              <option value="{{ value }}" {{ 'selected' if value == order.status }} class="bg-surface-cocoa-elevated text-cream-truffle">
+                {{ value|title }}
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all">
+            Update Status
+          </button>
+        </form>
+      </div>
+
+      <!-- Allocated Items List -->
+      <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass">
+        <h2 class="font-headline-sm text-cream-truffle mb-space-sm font-serif border-b border-border-glass pb-space-xs">
+          Allocated Items
+        </h2>
+        <div class="space-y-space-sm divide-y divide-border-glass text-body-sm">
+          {% for item in items %}
+            <div class="pt-space-xs first:pt-0 flex items-center justify-between">
+              <div>
+                <span class="text-cream-truffle font-medium">{{ item.quantity }} × {{ item.product_name }}</span>
+                <span class="text-outline text-xs block">{{ item.unit_price_cents|money }} each</span>
+              </div>
+              <span class="font-headline-sm text-cream-truffle font-bold">
+                {{ (item.quantity * item.unit_price_cents)|money }}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="pt-space-md border-t border-border-glass flex justify-between items-baseline mt-space-md">
+          <span class="font-label-lg text-label-lg uppercase tracking-wider text-cream-truffle">Order Total</span>
+          <span class="font-headline-lg text-2xl font-serif text-primary font-bold">{{ order.total_cents|money }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Client & Delivery Information -->
+    <div class="lg:col-span-4 bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass space-y-space-md">
+      <div>
+        <span class="font-label-sm text-[10px] text-primary uppercase tracking-widest block mb-1">Client Contact</span>
+        <h3 class="font-headline-sm text-cream-truffle mb-1">{{ order.customer_name }}</h3>
+        <p class="font-body-sm text-outline">{{ order.email }}</p>
+        <p class="font-body-sm text-outline">{{ order.phone }}</p>
+      </div>
+
+      <div class="pt-space-sm border-t border-border-glass">
+        <span class="font-label-sm text-[10px] text-primary uppercase tracking-widest block mb-1">Destination</span>
+        <p class="font-body-sm text-cream-truffle">{{ order.address }}</p>
+        <p class="font-body-sm text-outline">{{ order.city }} · {{ order.postal_code }}</p>
+      </div>
+
+      {% if order.notes %}
+        <div class="pt-space-sm border-t border-border-glass">
+          <span class="font-label-sm text-[10px] text-primary uppercase tracking-widest block mb-1">Special Note</span>
+          <p class="font-body-sm text-on-surface-variant italic bg-surface-container-low p-3 rounded-lg border border-border-glass">
+            “{{ order.notes }}”
+          </p>
+        </div>
+      {% endif %}
+
+      <div class="pt-space-sm border-t border-border-glass text-outline font-label-sm text-xs">
+        <span>Reservation placed: {{ order.created_at }}</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

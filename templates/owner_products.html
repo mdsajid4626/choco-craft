@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Manage Collection · Choco Craft Owner Console{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl">
+
+  <!-- Owner Console Quick Nav -->
+  <div class="flex flex-wrap items-center gap-2 mb-space-lg">
+    <a href="{{ url_for('owner_dashboard') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Overview</a>
+    <a href="{{ url_for('owner_products') }}" class="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-xs font-bold uppercase tracking-wider">Products</a>
+    <a href="{{ url_for('owner_new_product') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-primary hover:bg-primary hover:text-on-primary border border-primary/40 font-label-sm text-xs font-semibold uppercase tracking-wider transition-colors">+ Add New Product</a>
+    <a href="{{ url_for('owner_orders') }}" class="px-3.5 py-1.5 rounded-full bg-surface-cocoa text-on-surface-variant hover:text-cream-truffle border border-border-glass font-label-sm text-xs uppercase tracking-wider transition-colors">Orders</a>
+  </div>
+
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md mb-space-xl border-b border-border-glass pb-space-lg">
+    <div>
+      <div class="flex items-center gap-space-xs text-primary mb-space-xs font-label-md text-label-md uppercase tracking-widest">
+        <a href="{{ url_for('owner_dashboard') }}" class="hover:underline flex items-center gap-1">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Dashboard</span>
+        </a>
+        <span>/</span>
+        <span>Inventory</span>
+      </div>
+      <h1 class="font-display-md text-display-md-mobile sm:text-display-md text-cream-truffle">Grand Cru Collection</h1>
+    </div>
+
+    <a href="{{ url_for('owner_new_product') }}" class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md uppercase tracking-wider hover:bg-secondary-container transition-all flex items-center gap-1.5 shadow-md">
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      <span>Add New Product</span>
+    </a>
+  </div>
+
+  <div class="bg-surface-cocoa rounded-2xl p-space-lg shadow-2xl border border-border-glass overflow-x-auto">
+    <table>
+      <thead>
+        <tr>
+          <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Product</th>
+          <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Price</th>
+          <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Stock Available</th>
+          <th class="text-left font-label-sm text-[11px] uppercase tracking-wider text-outline">Visibility</th>
+          <th class="text-right font-label-sm text-[11px] uppercase tracking-wider text-outline">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border-glass text-body-sm">
+        {% for p in products %}
+          <tr class="hover:bg-surface-cocoa-elevated/50 transition-colors">
+            <td>
+              <div class="flex items-center gap-3">
+                <img src="{{ p.image_url or 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=200&q=80' }}" alt="{{ p.name }}" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-border-glass">
+                <div>
+                  <strong class="text-cream-truffle block">{{ p.name }}</strong>
+                  <small class="text-outline text-xs">{{ p.cacao_percent }}% Cacao · {{ p.origin }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="font-bold text-cream-truffle whitespace-nowrap">{{ p.price_cents|money }}</td>
+            <td>
+              <span class="font-medium whitespace-nowrap {% if p.stock > 5 %}text-emerald-400{% elif p.stock > 0 %}text-amber-400{% else %}text-rose-400{% endif %}">
+                {{ p.stock }} cases
+              </span>
+            </td>
+            <td>
+              <span class="status-pill {% if p.active %}status-paid{% else %}status-cancelled{% endif %}">
+                {{ 'Live' if p.active else 'Hidden' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <div class="inline-flex items-center gap-2">
+                {% if p.active %}
+                  <a href="{{ url_for('product_detail', slug=p.slug) }}" class="px-2.5 py-1.5 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-primary font-label-sm text-xs uppercase tracking-wider transition-colors" title="View in Store">
+                    View
+                  </a>
+                {% endif %}
+                <a href="{{ url_for('owner_edit_product', product_id=p.id) }}" class="px-3 py-1.5 rounded bg-surface-container-high hover:bg-surface-container-highest text-cream-truffle font-label-sm text-xs uppercase tracking-wider transition-colors">
+                  Edit
+                </a>
+                <form action="{{ url_for('owner_toggle_product', product_id=p.id) }}" method="post" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="px-3 py-1.5 rounded border border-border-glass hover:border-primary text-outline hover:text-cream-truffle font-label-sm text-xs uppercase tracking-wider transition-colors">
+                    {{ 'Hide' if p.active else 'Publish' }}
+                  </button>
+                </form>
+                <form action="{{ url_for('owner_delete_product', product_id=p.id) }}" method="post" class="inline" onsubmit="return confirm('Delete this product from the collection?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="p-1.5 rounded border border-border-glass hover:border-error text-outline hover:text-error transition-colors" title="Delete Product">
+                    <span class="material-symbols-outlined text-[16px]">delete_outline</span>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
